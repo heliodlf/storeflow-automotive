@@ -27,6 +27,11 @@ public class CustomerController {
         return customerService.findAll();
     }
 
+    @GetMapping("/inactive")
+    public List<CustomerResponse> findAllInactive() {
+        return customerService.findAllInactive();
+    }
+
     @GetMapping("/{id}")
     public CustomerResponse findById(@PathVariable Long id) {
         return customerService.findById(id);
@@ -43,5 +48,10 @@ public class CustomerController {
     @PatchMapping("/{id}/deactivate")
     public CustomerResponse deactivate(@PathVariable Long id) {
         return customerService.deactivate(id);
+    }
+
+    @PatchMapping("/{id}/activate")
+    public CustomerResponse activate(@PathVariable Long id) {
+        return customerService.activate(id);
     }
 }

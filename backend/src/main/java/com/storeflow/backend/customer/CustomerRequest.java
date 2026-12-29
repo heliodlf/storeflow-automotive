@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+@ValidCustomerDocument
+
 public class CustomerRequest {
 
     @NotBlank(message = "O tipo de pessoa é obrigatório")
@@ -15,7 +17,7 @@ public class CustomerRequest {
     @Size(max = 150, message = "O nome deve ter no máximo 150 caracteres")
     private String name;
 
-    @Size(max = 14)
+    @Size(max = 18, message = "O documento deve ter no máximo 18 caracteres")
     private String document;
 
     @Email(message = "Informe um e-mail válido")

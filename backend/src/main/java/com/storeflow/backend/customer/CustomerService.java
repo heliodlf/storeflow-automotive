@@ -23,6 +23,15 @@ public class CustomerService {
 
         Customer customer = customerMapper.toEntity(request);
 
+        String document = customer.getDocument();
+
+        if (document != null && customerRepository.existsByDocument(document)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Já existe um cliente cadastrado com este documento"
+            );
+        }
+
         Customer savedCustomer = customerRepository.save(customer);
 
         return customerMapper.toResponse(savedCustomer);
@@ -30,7 +39,15 @@ public class CustomerService {
 
     public List<CustomerResponse> findAll() {
 
-        return customerRepository.findAll()
+        return customerRepository.findByActiveTrue()
+                .stream()
+                .map(customerMapper::toResponse)
+                .toList();
+    }
+
+    public List<CustomerResponse> findAllInactive() {
+
+        return customerRepository.findByActiveFalse()
                 .stream()
                 .map(customerMapper::toResponse)
                 .toList();
@@ -57,7 +74,19 @@ public class CustomerService {
 
         customer.setPersonType(request.getPersonType());
         customer.setName(request.getName());
-        customer.setDocument(request.getDocument());
+        customer.setDocument(
+                DocumentValidator.normalize(request.getDocument())
+        );
+        String document = customer.getDocument();
+
+        if (document != null
+                && customerRepository.existsByDocumentAndIdNot(document, id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Já existe outro cliente cadastrado com este documento"
+            );
+        }
         customer.setEmail(request.getEmail());
         customer.setPhone(request.getPhone());
         customer.setMobilePhone(request.getMobilePhone());
@@ -83,6 +112,21 @@ public class CustomerService {
                 ));
 
         customer.setActive(false);
+
+        Customer updatedCustomer = customerRepository.save(customer);
+
+        return customerMapper.toResponse(updatedCustomer);
+    }
+
+    public CustomerResponse activate(Long id) {
+
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Cliente não encontrado"
+                ));
+
+        customer.setActive(true);
 
         Customer updatedCustomer = customerRepository.save(customer);
 

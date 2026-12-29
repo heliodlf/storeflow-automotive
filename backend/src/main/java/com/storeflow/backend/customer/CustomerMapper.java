@@ -10,7 +10,9 @@ public class CustomerMapper {
 
         customer.setPersonType(request.getPersonType());
         customer.setName(request.getName());
-        customer.setDocument(request.getDocument());
+        customer.setDocument(
+                DocumentValidator.normalize(request.getDocument())
+        );
         customer.setEmail(request.getEmail());
         customer.setPhone(request.getPhone());
         customer.setMobilePhone(request.getMobilePhone());
